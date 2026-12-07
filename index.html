@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#297a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Từ Vựng">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <title>Trắc Nghiệm Từ Vựng</title>
 <style>
 :root{
@@ -455,6 +463,39 @@ body.waiting-next #main-screen{cursor:pointer;}
 }
 .sheet-pick-row.checked{border-color:var(--accent);background:var(--accent-soft);}
 
+/* ---------- PWA Install Banner & Guide Modal ---------- */
+.pwa-banner{
+  display:none;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;
+  background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(41,122,46,.12));
+  border:1.8px solid rgba(41,122,46,.32);margin-bottom:12px;
+}
+.pwa-ico{
+  flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+}
+.pwa-info{flex:1;min-width:0;}
+.pwa-title{font-size:12.5px;font-weight:700;color:var(--text);margin:0;line-height:1.25;}
+.pwa-sub{font-size:11px;color:var(--muted);margin:2px 0 0;line-height:1.3;}
+.pwa-install-btn{
+  flex:0 0 auto;padding:8px 11px;border-radius:10px;border:none;
+  background:var(--accent);color:#fff;font-size:12px;font-weight:700;
+  cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.pwa-dismiss-btn{
+  flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:none;
+  background:transparent;color:var(--muted);font-size:16px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.pwa-step{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--border);margin-bottom:8px;font-size:12.5px;line-height:1.45;
+}
+.pwa-step-num{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+body.dark-mode .pwa-install-btn,body.dark-mode .pwa-step-num{color:#06281e;}
+
 /* ---------- Dark Mode Styles ---------- */
 body.dark-mode{
   --bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;
@@ -571,6 +612,19 @@ body.dark-mode .toast{background:#f8fafc;color:#0f172a;}
 
     <!-- ============ PAGE 1: SETUP SCREEN ============ -->
     <div id="screen-setup">
+      <!-- PWA Install App Banner (auto-hidden when already installed) -->
+      <div id="pwa-install-banner" class="pwa-banner">
+        <div class="pwa-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div class="pwa-info">
+          <p class="pwa-title" id="pwa-banner-title">Cài đặt ứng dụng về điện thoại</p>
+          <p class="pwa-sub" id="pwa-banner-sub">Mở toàn màn hình, học nhanh &amp; dùng 100% offline</p>
+        </div>
+        <button type="button" class="pwa-install-btn" id="pwa-install-btn">Cài đặt</button>
+        <button type="button" class="pwa-dismiss-btn" id="pwa-dismiss-btn" title="Ẩn tạm thời" aria-label="Đóng">&times;</button>
+      </div>
+
       <!-- Daily Streak, Goal & SRS Leitner Banner -->
       <div class="habit-card" id="habit-card">
         <div class="habit-top">
@@ -1101,6 +1155,9 @@ body.dark-mode .toast{background:#f8fafc;color:#0f172a;}
           <button type="button" class="fm-tool-btn" id="set-export-json" style="padding:10px 8px;">⬇ Xuất sao lưu JSON</button>
           <button type="button" class="fm-tool-btn" id="set-import-json" style="padding:10px 8px;">⬆ Khôi phục JSON</button>
         </div>
+        <div id="set-pwa-row" style="margin-top:10px;display:none;">
+          <button type="button" class="primary-btn secondary" id="set-pwa-install-btn" style="padding:11px;font-size:13.5px;">📲 Cài đặt ứng dụng lên điện thoại</button>
+        </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="primary-btn" data-close="modal-settings" style="padding:11px;">Xong</button>
@@ -1193,6 +1250,20 @@ body.dark-mode .toast{background:#f8fafc;color:#0f172a;}
       <div class="modal-foot">
         <button type="button" class="primary-btn secondary" id="restore-merge-btn" style="padding:11px;flex:1;">Gộp thêm</button>
         <button type="button" class="primary-btn amber" id="restore-replace-btn" style="padding:11px;flex:1;">Ghi đè toàn bộ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL 5: PWA INSTALL GUIDE (iOS / ANDROID) ============ -->
+  <div class="modal-backdrop" id="modal-pwa-guide">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="pwa-guide-title">📲 Cài đặt ứng dụng về điện thoại</h3>
+        <button type="button" class="modal-close" data-close="modal-pwa-guide">&times;</button>
+      </div>
+      <div class="modal-body" id="pwa-guide-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="primary-btn" data-close="modal-pwa-guide" style="padding:11px;">Đã hiểu</button>
       </div>
     </div>
   </div>
@@ -2520,6 +2591,8 @@ function applyDarkMode(){
       ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
       : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   }
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute('content', settings.darkMode ? '#0f172a' : '#297a2e');
   saveSettings();
 }
 
@@ -4805,6 +4878,113 @@ function tickClock(){
   if(el) el.textContent = (d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
 }
 tickClock(); setInterval(tickClock, 15000);
+
+/* ---------- PWA Installation (Android Chrome/Edge + iOS Safari) & Service Worker ---------- */
+(function initPWA(){
+  var deferredPrompt = null;
+  var banner = $('pwa-install-banner');
+  var btnInstall = $('pwa-install-btn');
+  var btnDismiss = $('pwa-dismiss-btn');
+  var setRow = $('set-pwa-row');
+  var setBtn = $('set-pwa-install-btn');
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    || window.navigator.standalone === true;
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+
+  // Register Service Worker for offline caching & Chrome installability
+  if('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function(){});
+    });
+  }
+
+  function hideInstallUI(){
+    if(banner) banner.style.display = 'none';
+    if(setRow) setRow.style.display = 'none';
+  }
+
+  function showInstallUI(){
+    if(isStandalone) return;
+    if(setRow) setRow.style.display = 'block';
+    if(banner && sessionStorage.getItem('pwa_banner_dismissed') !== '1'){
+      banner.style.display = 'flex';
+    }
+    if(isIOS && !deferredPrompt){
+      if($('pwa-banner-title')) $('pwa-banner-title').textContent = 'Cài ứng dụng lên iPhone / iPad';
+      if($('pwa-banner-sub')) $('pwa-banner-sub').textContent = 'Chạy toàn màn hình như app & dùng offline';
+    } else if(deferredPrompt){
+      if($('pwa-banner-title')) $('pwa-banner-title').textContent = 'Cài đặt ứng dụng về máy';
+      if($('pwa-banner-sub')) $('pwa-banner-sub').textContent = 'Bấm 1 chạm để tải về màn hình chính';
+      if(btnInstall) btnInstall.textContent = 'Cài ngay';
+    }
+  }
+
+  function openGuideModal(){
+    var titleEl = $('pwa-guide-title');
+    var bodyEl = $('pwa-guide-body');
+    if(!bodyEl) return;
+    if(isIOS){
+      titleEl.textContent = '📲 Cài đặt trên iPhone / iPad (iOS)';
+      bodyEl.innerHTML =
+        '<div class="pwa-step"><span class="pwa-step-num">1</span><div>Mở trang web này bằng trình duyệt <b>Safari</b> (nếu bạn đang mở từ Zalo / Messenger, hãy bấm dấu <b>⋯</b> và chọn <b>Mở bằng Safari</b>).</div></div>' +
+        '<div class="pwa-step"><span class="pwa-step-num">2</span><div>Bấm nút <b>Chia sẻ (Share ⬆)</b> ở thanh công cụ phía dưới màn hình Safari.</div></div>' +
+        '<div class="pwa-step"><span class="pwa-step-num">3</span><div>Cuộn xuống chọn <b>Thêm vào MH chính (Add to Home Screen)</b> → bấm <b>Thêm</b> ở góc trên phải.</div></div>' +
+        '<p class="small" style="margin:6px 0 0;">Sau khi cài, ứng dụng sẽ có biểu tượng riêng ngoài màn hình chính, mở toàn màn hình và học được kể cả khi mất mạng!</p>';
+    } else {
+      titleEl.textContent = '📲 Cài đặt trên điện thoại / máy tính';
+      bodyEl.innerHTML =
+        '<div class="pwa-step"><span class="pwa-step-num">1</span><div>Mở trang web này bằng <b>Google Chrome</b> hoặc <b>Microsoft Edge</b> (nếu đang mở trong Zalo / Facebook, hãy chọn <b>Mở bằng trình duyệt</b>).</div></div>' +
+        '<div class="pwa-step"><span class="pwa-step-num">2</span><div>Bấm biểu tượng <b>menu (⋮)</b> ở góc trên phải trình duyệt (hoặc biểu tượng tải xuống trên thanh địa chỉ máy tính).</div></div>' +
+        '<div class="pwa-step"><span class="pwa-step-num">3</span><div>Chọn <b>Cài đặt ứng dụng (Install app)</b> hoặc <b>Thêm vào màn hình chính</b> → bấm <b>Cài đặt</b>.</div></div>' +
+        '<p class="small" style="margin:6px 0 0;">Ứng dụng sẽ xuất hiện ngoài màn hình chính như app Android thật và hoạt động 100% offline!</p>';
+    }
+    openModal('modal-pwa-guide');
+  }
+
+  function triggerInstall(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice){
+        if(choice && choice.outcome === 'accepted'){
+          hideInstallUI();
+          toast('🎉 Đang cài đặt ứng dụng lên màn hình chính...');
+        }
+        deferredPrompt = null;
+      }).catch(function(){ openGuideModal(); });
+    } else {
+      openGuideModal();
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallUI();
+  });
+
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    hideInstallUI();
+    toast('🎉 Đã cài đặt ứng dụng thành công!');
+  });
+
+  if(btnInstall) btnInstall.onclick = triggerInstall;
+  if(setBtn) setBtn.onclick = function(){ closeModal('modal-settings'); triggerInstall(); };
+  if(btnDismiss) btnDismiss.onclick = function(){
+    sessionStorage.setItem('pwa_banner_dismissed', '1');
+    if(banner) banner.style.display = 'none';
+    toast('Bạn vẫn có thể cài đặt bất cứ lúc nào trong ⚙ Cài đặt nhanh.');
+  };
+
+  // Show banner immediately when opened in browser (not yet standalone)
+  if(!isStandalone && /^https?:$/i.test(location.protocol)){
+    showInstallUI();
+  } else if(!isStandalone && (isIOS || isAndroid)){
+    showInstallUI();
+  }
+})();
 
 /* ---------- Bootstrap Async from IndexedDB ---------- */
 applyAllSettingsUI();
