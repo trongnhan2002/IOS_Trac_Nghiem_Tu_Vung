@@ -241,6 +241,43 @@ body.kb-open .icon-action-btn{width:30px;height:30px;border-radius:9px;}
 .fm-empty{text-align:center;padding:20px 12px;color:var(--muted);font-size:12.5px;line-height:1.5;background:#fafaf7;border-radius:14px;border:1px dashed var(--border);}
 .backup-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
 
+/* ---------- Google Drive Auto-Import Box ---------- */
+.gdrive-box{
+  background:linear-gradient(135deg, rgba(37,99,235,.06), rgba(41,122,46,.07));
+  border:1.8px solid rgba(37,99,235,.22);border-radius:14px;
+  padding:10px 11px;margin-bottom:10px;
+}
+.gdrive-head{
+  font-size:12px;font-weight:700;color:var(--info);margin-bottom:6px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.gdrive-row{display:flex;gap:6px;align-items:stretch;}
+.gdrive-input{
+  flex:1 1 auto;min-width:0;padding:9px 10px;border-radius:10px;
+  border:1.8px solid var(--border);background:#fff;color:var(--text);
+  font-size:12.5px;font-family:inherit;outline:none;transition:all .16s ease;
+}
+.gdrive-input:focus{border-color:var(--info);box-shadow:0 0 0 3px rgba(37,99,235,.14);}
+.gdrive-btn{
+  flex:0 0 auto;padding:0 13px;border-radius:10px;border:none;
+  background:var(--info);color:#fff;font-size:12.5px;font-weight:700;
+  cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;
+  transition:all .15s ease;
+}
+.gdrive-btn:hover:not(:disabled){filter:brightness(1.08);}
+.gdrive-btn:disabled{opacity:.6;cursor:wait;}
+.gdrive-status{
+  font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4;min-height:15px;
+  word-break:break-word;
+}
+.gdrive-status.ok{color:var(--good);font-weight:600;}
+.gdrive-status.err{color:var(--bad);font-weight:600;}
+.gdrive-status.loading{color:var(--info);font-weight:600;}
+.gdrive-status a{color:var(--info);text-decoration:underline;font-weight:700;}
+body.dark-mode .gdrive-box{background:rgba(96,165,250,.10);border-color:rgba(96,165,250,.28);}
+body.dark-mode .gdrive-input{background:#1e293b !important;color:var(--text) !important;border-color:var(--border);}
+body.dark-mode .gdrive-btn{color:#0b172a;}
+
 /* ---------- Quiz ---------- */
 .hud{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:7px;flex-wrap:wrap;gap:4px;}
 .hud-nav{display:flex;align-items:center;gap:5px;}
@@ -760,7 +797,7 @@ body.dark-mode .toast{background:#f8fafc;color:#0f172a;}
         <div class="row" style="justify-content:space-between;padding:6px 0;">
           <div style="flex:1;min-width:0;">
             <p class="opt-label-sm">Lặp lại từ sai trong phiên</p>
-            <p class="small" style="margin:2px 0 0;">Từ chọn/gõ sai sẽ xuất hiện lại ngẫu nhiên</p>
+            <p class="small" style="margin:2px 0 0;">Từ sai sẽ xuất hiện lại sau 10–20 câu đến khi trả lời đúng</p>
           </div>
           <button type="button" class="toggle on" id="tg-repeat" aria-label="Lặp lại từ sai"></button>
         </div>
@@ -807,6 +844,18 @@ body.dark-mode .toast{background:#f8fafc;color:#0f172a;}
           <p style="font-weight:700;font-size:13px;margin:0;color:var(--accent);">+ Tải lên hàng loạt tệp Excel / CSV</p>
           <p class="small" style="margin:3px 0 0;">Hỗ trợ nhiều Sheet (.xlsx/.xlsm) chạy 100% offline</p>
           <input type="file" id="fm-file-input" accept=".tsv,.txt,.csv,.xlsx,.xls,.xlsm" multiple style="display:none">
+        </div>
+
+        <!-- Google Drive / Google Sheets Auto-Import -->
+        <div class="gdrive-box" id="gdrive-import-box">
+          <div class="gdrive-head">
+            <span>☁ Dán link Google Drive / Sheets (tự động tải)</span>
+          </div>
+          <div class="gdrive-row">
+            <input type="url" id="gdrive-url-input" class="gdrive-input" placeholder="Dán link Google Drive chia sẻ công khai..." autocomplete="off" spellcheck="false">
+            <button type="button" id="gdrive-load-btn" class="gdrive-btn">Tải</button>
+          </div>
+          <div class="gdrive-status" id="gdrive-status">Hỗ trợ Google Sheets &amp; file .xlsx / .csv / .txt · Dán link là tự tải vào Kho tệp</div>
         </div>
 
         <!-- Search -->
@@ -1148,6 +1197,13 @@ body.dark-mode .toast{background:#f8fafc;color:#0f172a;}
             <button type="button" class="seg-btn active" data-goal="50">50 từ</button>
             <button type="button" class="seg-btn" data-goal="100">100 từ</button>
           </div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="setting-block">
+          <p class="opt-label-sm" style="margin-bottom:4px;">Google Apps Script Proxy riêng (tùy chọn)</p>
+          <p class="small" style="margin:0 0 6px;">Để trống để dùng chế độ tự động mặc định. Nếu bạn có Web App Apps Script riêng, dán URL vào đây để ưu tiên tải file Drive trực tiếp.</p>
+          <input type="url" id="set-gdrive-proxy" class="ed-inp" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
         </div>
         <div class="divider"></div>
 
@@ -2085,6 +2141,105 @@ var VocabCore = (function(){
     return '\uFEFF' + lines.join('\r\n');
   }
 
+  // --- Google Drive / Google Sheets URL Parser & Helpers ---
+  function parseGoogleDriveLink(raw){
+    var s = String(raw || '').trim();
+    if(!s) return null;
+    // Strip surrounding punctuation/brackets when copied from chat apps
+    s = s.replace(/^[<("'`]+|[>)"'`.,;]+$/g, '');
+    if(!/^https?:\/\//i.test(s)){
+      if(/^(drive|docs)\.google\.com\//i.test(s)) s = 'https://' + s;
+      else return null;
+    }
+
+    var m;
+    // Folder link
+    if((m = /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]{10,})/i.exec(s))){
+      return { type: 'folder', id: m[1], gid: '', url: s };
+    }
+    // Google Sheets
+    if((m = /docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{10,})/i.exec(s))){
+      var gidMatch = /[#?&]gid=(\d+)/i.exec(s);
+      return { type: 'sheet', id: m[1], gid: gidMatch ? gidMatch[1] : '', url: s };
+    }
+    // Google Docs
+    if((m = /docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{10,})/i.exec(s))){
+      return { type: 'doc', id: m[1], gid: '', url: s };
+    }
+    // Google Drive file (/file/d/{id})
+    if((m = /drive\.google\.com\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{10,})/i.exec(s))){
+      return { type: 'file', id: m[1], gid: '', url: s };
+    }
+    // Google Drive open / uc / usercontent (?id={id})
+    if(/(?:drive\.google\.com\/(?:open|uc)|drive\.usercontent\.google\.com\/download)/i.test(s)){
+      m = /[?&]id=([a-zA-Z0-9_-]{10,})/i.exec(s);
+      if(m) return { type: 'file', id: m[1], gid: '', url: s };
+    }
+    return null;
+  }
+
+  function extractGoogleDriveLinks(text){
+    var s = String(text || '');
+    var urlRe = /(?:https?:\/\/)?(?:drive\.google\.com|drive\.usercontent\.google\.com|docs\.google\.com)\/[^\s"'<>]+/gi;
+    var matches = s.match(urlRe) || [];
+    var out = [], seen = {};
+    matches.forEach(function(raw){
+      var parsed = parseGoogleDriveLink(raw);
+      if(parsed){
+        var k = parsed.type + ':' + parsed.id + ':' + parsed.gid;
+        if(!seen[k]){ seen[k] = true; out.push(parsed); }
+      }
+    });
+    return out;
+  }
+
+  function parseGvizTableToWords(resp){
+    if(!resp || !resp.table || !Array.isArray(resp.table.rows)) return [];
+    var rows = resp.table.rows;
+    var cols = resp.table.cols || [];
+    var rawRows = [];
+
+    // Check if col labels themselves are actually data (when sheet has no header row)
+    var headerLabels = cols.slice(0, 3).map(function(c){ return String(c && c.label || '').trim(); });
+    var headerJoined = headerLabels.join(' ').toLowerCase();
+    var looksLikeHeader = /english|vietnamese|word|từ|vựng|front|back|example|nghĩa|language|ghi chú/.test(headerJoined);
+    if(headerLabels[0] && headerLabels[1] && !looksLikeHeader){
+      rawRows.push(headerLabels);
+    }
+
+    rows.forEach(function(r){
+      var cells = (r && Array.isArray(r.c)) ? r.c : [];
+      var vals = [0, 1, 2].map(function(idx){
+        var cell = cells[idx];
+        if(!cell || (cell.v === null && !cell.f)) return '';
+        var v = (cell.f != null && String(cell.f).trim() !== '') ? cell.f : cell.v;
+        return String(v == null ? '' : v).trim();
+      });
+      if(vals[0] && vals[1]) rawRows.push(vals);
+    });
+
+    if(rawRows.length > 1){
+      var firstLow = (rawRows[0][0] + ' ' + rawRows[0][1] + ' ' + rawRows[0][2]).toLowerCase();
+      if(/english|vietnamese|word|từ|vựng|front|back|example|nghĩa|language|ghi chú/.test(firstLow)){
+        rawRows.shift();
+      }
+    }
+    return rawRows.map(function(c){
+      return { en: c[0], vi: c[1], ex: c[2] || '' };
+    });
+  }
+
+  function parseContentDispositionFilename(headerVal){
+    if(!headerVal) return '';
+    var mStar = /filename\*\s*=\s*(?:UTF-8''|utf-8'')([^;\r\n]+)/i.exec(headerVal);
+    if(mStar){
+      try{ return decodeURIComponent(mStar[1].trim().replace(/^"|"$/g, '')); }catch(e){}
+    }
+    var mBasic = /filename\s*=\s*"([^"]+)"/i.exec(headerVal) || /filename\s*=\s*([^;\r\n]+)/i.exec(headerVal);
+    if(mBasic) return mBasic[1].trim().replace(/^"|"$/g, '');
+    return '';
+  }
+
   return {
     isLetterOrDigit: isLetterOrDigit,
     keyOf: keyOf,
@@ -2100,6 +2255,10 @@ var VocabCore = (function(){
     getDueSrsWords: getDueSrsWords,
     selectMicroSessionWords: selectMicroSessionWords,
     wordsToCsv: wordsToCsv,
+    parseGoogleDriveLink: parseGoogleDriveLink,
+    extractGoogleDriveLinks: extractGoogleDriveLinks,
+    parseGvizTableToWords: parseGvizTableToWords,
+    parseContentDispositionFilename: parseContentDispositionFilename,
     LEITNER_DAYS: LEITNER_DAYS
   };
 })();
@@ -2189,6 +2348,7 @@ settings.smartMatch = settings.smartMatch !== false;
 settings.ttsLang = settings.ttsLang || 'auto';
 settings.ttsRate = typeof settings.ttsRate === 'number' ? settings.ttsRate : 1;
 settings.dailyGoal = typeof settings.dailyGoal === 'number' ? settings.dailyGoal : 50;
+settings.gdriveProxyUrl = settings.gdriveProxyUrl || '';
 
 /* ---------- Daily Stats (Streak & Goal) ---------- */
 function localDateKey(d){
@@ -2767,6 +2927,7 @@ function upsertFileToLibrary(name, parsedWords, encLabel, extraOpts){
   extraOpts = extraOpts || {};
   var deduped = VocabCore.deduplicateWords(parsedWords).words;
   var existingIdx = uploadedFilesLib.findIndex(function(item){
+    if(extraOpts.sourceId && item.sourceId && item.sourceId === extraOpts.sourceId) return true;
     return item.name.toLowerCase() === name.toLowerCase();
   });
   if(existingIdx >= 0){
@@ -2776,6 +2937,10 @@ function upsertFileToLibrary(name, parsedWords, encLabel, extraOpts){
     } else {
       uploadedFilesLib[existingIdx].words = deduped;
     }
+    if(name && (!extraOpts.keepExistingName || !uploadedFilesLib[existingIdx].name)){
+      uploadedFilesLib[existingIdx].name = name;
+    }
+    if(extraOpts.sourceId) uploadedFilesLib[existingIdx].sourceId = extraOpts.sourceId;
     uploadedFilesLib[existingIdx].encLabel = encLabel || uploadedFilesLib[existingIdx].encLabel || '';
     uploadedFilesLib[existingIdx].uploadedAt = Date.now();
     uploadedFilesLib[existingIdx].selected = true;
@@ -2790,6 +2955,7 @@ function upsertFileToLibrary(name, parsedWords, encLabel, extraOpts){
       name: name,
       words: deduped,
       encLabel: encLabel || '',
+      sourceId: extraOpts.sourceId || '',
       ttsLang: extraOpts.ttsLang || 'auto',
       tags: extraOpts.tags || [],
       uploadedAt: Date.now(),
@@ -3417,6 +3583,389 @@ function handleMultipleFiles(fileList){
   });
 }
 
+/* ---------- Google Drive / Google Sheets Auto-Import (Multi-Tier) ---------- */
+var gdriveBusy = false;
+
+function setGdriveStatus(msg, cls, isHtml){
+  var el = $('gdrive-status');
+  if(!el) return;
+  el.className = 'gdrive-status' + (cls ? ' ' + cls : '');
+  if(isHtml) el.innerHTML = msg;
+  else el.textContent = msg;
+}
+
+function fetchBufferWithTimeout(url, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){
+      if(controller) try{ controller.abort(); }catch(e){}
+      reject(new Error('timeout'));
+    }, timeoutMs || 12000);
+
+    fetch(url, { signal: controller ? controller.signal : undefined, redirect: 'follow' })
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        var cd = '';
+        try{ cd = res.headers.get('content-disposition') || ''; }catch(e){}
+        var ct = '';
+        try{ ct = res.headers.get('content-type') || ''; }catch(e){}
+        return res.arrayBuffer().then(function(buf){
+          clearTimeout(timer);
+          resolve({ buffer: buf, contentDisposition: cd, contentType: ct });
+        });
+      })
+      .catch(function(err){
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
+function loadGoogleSheetViaJsonp(sheetId, gid){
+  return new Promise(function(resolve, reject){
+    var cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    var script = document.createElement('script');
+    var settled = false;
+    function cleanup(){
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try{ delete window[cbName]; }catch(e){ window[cbName] = undefined; }
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+    var timer = setTimeout(function(){
+      cleanup();
+      reject(new Error('Hết thời gian kết nối Google Sheets'));
+    }, 12000);
+
+    window[cbName] = function(resp){
+      cleanup();
+      if(!resp || resp.status === 'error'){
+        var errMsg = (resp && resp.errors && resp.errors[0] && resp.errors[0].detailed_message) || 'Google Sheets không truy cập được';
+        reject(new Error(errMsg));
+        return;
+      }
+      var parsed = VocabCore.parseGvizTableToWords(resp);
+      resolve({ words: parsed, sig: resp.sig || '' });
+    };
+
+    var url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId)
+      + '/gviz/tq?tqx=out:json;responseHandler:' + cbName;
+    if(gid) url += '&gid=' + encodeURIComponent(gid);
+
+    script.src = url;
+    script.async = true;
+    script.onerror = function(){
+      cleanup();
+      reject(new Error('Không thể tải Google Sheets (hãy kiểm tra quyền chia sẻ công khai)'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function inspectDownloadedBuffer(buf, fallbackName, headerName){
+  if(!buf || buf.byteLength < 4) return { ok: false, kind: 'empty', reason: 'Tệp tải về bị rỗng' };
+  var bytes = new Uint8Array(buf);
+  var finalName = (headerName && headerName.trim()) || fallbackName;
+
+  // 1. ZIP / XLSX / XLSM magic bytes: PK\x03\x04
+  if(bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04){
+    var parsedSheets = null;
+    if(typeof OfflineXLSX !== 'undefined'){
+      try{
+        var wbOff = OfflineXLSX.readWorkbook(buf);
+        if(wbOff && wbOff.sheets && wbOff.sheets.length){
+          parsedSheets = wbOff.sheets.map(function(sh){
+            return { name: sh.name, words: parseData(sh.tsv) };
+          });
+        }
+      }catch(e){ parsedSheets = null; }
+    }
+    if(!parsedSheets && window.XLSX){
+      try{
+        var wb = XLSX.read(bytes, { type: 'array' });
+        parsedSheets = wb.SheetNames.map(function(sn){
+          var tsv = XLSX.utils.sheet_to_csv(wb.Sheets[sn], { FS: '\t', RS: '\n', blankrows: false });
+          return { name: sn, words: parseData(tsv) };
+        });
+      }catch(e){ parsedSheets = null; }
+    }
+    if(!parsedSheets) return { ok: false, kind: 'parse_err', reason: 'Không đọc được cấu trúc file Excel (.xlsx)' };
+    var nonEmpty = parsedSheets.filter(function(s){ return s.words.length > 0; });
+    if(!nonEmpty.length) return { ok: false, kind: 'no_words', reason: 'File Excel không có dòng từ vựng hợp lệ (cần tối thiểu 2 cột)' };
+    if(parsedSheets.length >= 2 && nonEmpty.length >= 2){
+      return { ok: true, multiSheet: true, name: finalName, sheets: parsedSheets };
+    }
+    return { ok: true, multiSheet: false, name: finalName, words: nonEmpty[0].words, encLabel: 'Google Drive · Excel' };
+  }
+
+  // 2. Legacy OLE2 .xls magic bytes: D0 CF 11 E0
+  if(bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0){
+    if(window.XLSX){
+      try{
+        var wbXls = XLSX.read(bytes, { type: 'array' });
+        var sheetsXls = wbXls.SheetNames.map(function(sn){
+          var tsv = XLSX.utils.sheet_to_csv(wbXls.Sheets[sn], { FS: '\t', RS: '\n', blankrows: false });
+          return { name: sn, words: parseData(tsv) };
+        });
+        var nonEmptyXls = sheetsXls.filter(function(s){ return s.words.length > 0; });
+        if(nonEmptyXls.length){
+          if(sheetsXls.length >= 2 && nonEmptyXls.length >= 2){
+            return { ok: true, multiSheet: true, name: finalName, sheets: sheetsXls };
+          }
+          return { ok: true, multiSheet: false, name: finalName, words: nonEmptyXls[0].words, encLabel: 'Google Drive · XLS' };
+        }
+      }catch(e){}
+    }
+    return { ok: false, kind: 'xls_unsupported', reason: 'File .xls đời cũ cần chuyển sang .xlsx hoặc Google Sheets' };
+  }
+
+  // 3. Check if response is an HTML page (Google Drive login wall / access denied / virus confirm)
+  var headSample = '';
+  try{ headSample = new TextDecoder('utf-8', { fatal: false }).decode(bytes.subarray(0, Math.min(bytes.length, 4096))); }catch(e){}
+  var headLow = headSample.toLowerCase();
+  if(headLow.indexOf('<!doctype html') !== -1 || headLow.indexOf('<html') !== -1){
+    if(/accounts\.google\.com|servicelogin|access denied|you need access|request access|sign in/i.test(headSample)){
+      return { ok: false, kind: 'private', reason: 'File đang ở chế độ riêng tư — hãy bật chia sẻ "Bất kỳ ai có đường liên kết đều có thể xem"' };
+    }
+    return { ok: false, kind: 'html_page', reason: 'Google Drive trả về trang HTML thay vì tệp dữ liệu' };
+  }
+
+  // 4. Plain text CSV / TSV / TXT
+  var sel = $('enc-select') ? $('enc-select').value : 'auto';
+  var decoded = decodeBuffer(buf, sel);
+  var w = parseData(decoded.text);
+  if(w.length >= 1){
+    return { ok: true, multiSheet: false, name: finalName, words: w, encLabel: 'Google Drive · ' + decoded.encoding.toUpperCase() };
+  }
+  return { ok: false, kind: 'no_words', reason: 'Tệp không có dữ liệu 2–3 cột từ vựng hợp lệ' };
+}
+
+function buildProxyCandidateUrls(targetUrls, fileId){
+  var list = [];
+  var customProxy = (settings.gdriveProxyUrl || '').trim();
+  if(customProxy){
+    if(fileId){
+      var sep = customProxy.indexOf('?') >= 0 ? '&' : '?';
+      list.push({ label: 'Apps Script riêng', url: customProxy + sep + 'id=' + encodeURIComponent(fileId), timeout: 15000 });
+    } else if(targetUrls[0]){
+      var sep2 = customProxy.indexOf('?') >= 0 ? '&' : '?';
+      list.push({ label: 'Apps Script riêng', url: customProxy + sep2 + 'url=' + encodeURIComponent(targetUrls[0]), timeout: 15000 });
+    }
+  }
+  // Direct fetch (succeeds on WebView/APK with relaxed CORS or CORS-enabled hosts)
+  if(targetUrls[0]){
+    list.push({ label: 'Kết nối trực tiếp', url: targetUrls[0], timeout: 6000 });
+  }
+  // Multi-tier public CORS proxies fallback
+  var primary = targetUrls[0];
+  var secondary = targetUrls[1] || targetUrls[0];
+  if(primary){
+    list.push({ label: 'Máy chủ trung gian 1', url: 'https://corsproxy.io/?url=' + encodeURIComponent(primary), timeout: 13000 });
+    list.push({ label: 'Máy chủ trung gian 2', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(primary), timeout: 13000 });
+    list.push({ label: 'Máy chủ trung gian 3', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(primary), timeout: 13000 });
+  }
+  if(secondary && secondary !== primary){
+    list.push({ label: 'Máy chủ dự phòng', url: 'https://corsproxy.io/?url=' + encodeURIComponent(secondary), timeout: 13000 });
+  }
+  return list;
+}
+
+function fetchViaCandidateChain(candidates, fallbackName, onProgress){
+  return new Promise(function(resolve){
+    var idx = 0;
+    var lastReason = 'Không thể tải tệp (kiểm tra kết nối mạng hoặc quyền chia sẻ)';
+    function tryNext(){
+      if(idx >= candidates.length){
+        resolve({ ok: false, reason: lastReason });
+        return;
+      }
+      var cand = candidates[idx++];
+      if(onProgress) onProgress('Đang tải (' + cand.label + ')...');
+      fetchBufferWithTimeout(cand.url, cand.timeout)
+        .then(function(res){
+          var headerName = VocabCore.parseContentDispositionFilename(res.contentDisposition);
+          var parsed = inspectDownloadedBuffer(res.buffer, fallbackName, headerName);
+          if(parsed.ok){
+            resolve(parsed);
+            return;
+          }
+          if(parsed.kind === 'private'){
+            resolve({ ok: false, kind: 'private', reason: parsed.reason });
+            return;
+          }
+          lastReason = parsed.reason || lastReason;
+          tryNext();
+        })
+        .catch(function(){
+          tryNext();
+        });
+    }
+    tryNext();
+  });
+}
+
+function fetchSingleGoogleDriveItem(info, onProgress){
+  if(info.type === 'folder'){
+    return Promise.resolve({
+      ok: false,
+      reason: 'Đây là link Thư mục. Hãy mở thư mục và sao chép link của từng tệp (.xlsx / .csv / Google Sheets).'
+    });
+  }
+
+  var shortId = (info.id || '').slice(0, 6);
+  var sourceId = 'gdrive:' + info.type + ':' + info.id + (info.gid ? ':' + info.gid : '');
+
+  if(info.type === 'sheet'){
+    var sheetFallbackName = 'Google Sheet · ' + shortId + (info.gid ? (' (gid ' + info.gid + ')') : '');
+    var xlsxExport = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(info.id) + '/export?format=xlsx';
+    var csvExport = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(info.id) + '/export?format=csv' + (info.gid ? ('&gid=' + encodeURIComponent(info.gid)) : '');
+
+    // If user configured custom Apps Script proxy, try xlsx first for multi-sheet support
+    var tryCustomFirst = (settings.gdriveProxyUrl || '').trim()
+      ? fetchViaCandidateChain(buildProxyCandidateUrls([xlsxExport], info.id).slice(0, 1), sheetFallbackName, onProgress)
+      : Promise.resolve({ ok: false });
+
+    return tryCustomFirst.then(function(r0){
+      if(r0 && r0.ok){ r0.sourceId = sourceId; return r0; }
+      if(onProgress) onProgress('Đang đọc trực tiếp Google Sheets...');
+      return loadGoogleSheetViaJsonp(info.id, info.gid)
+        .then(function(res){
+          if(res && res.words && res.words.length >= 1){
+            return {
+              ok: true, multiSheet: false, name: sheetFallbackName,
+              words: res.words, encLabel: 'Google Sheets (Trực tiếp)', sourceId: sourceId
+            };
+          }
+          throw new Error('Không có dòng từ vựng hợp lệ trong Google Sheet');
+        })
+        .catch(function(){
+          // Fallback to proxy chain (xlsx/csv export)
+          var cands = buildProxyCandidateUrls([xlsxExport, csvExport], null);
+          return fetchViaCandidateChain(cands, sheetFallbackName, onProgress).then(function(r2){
+            if(r2.ok) r2.sourceId = sourceId;
+            return r2;
+          });
+        });
+    });
+  }
+
+  if(info.type === 'doc'){
+    var docUrl = 'https://docs.google.com/document/d/' + encodeURIComponent(info.id) + '/export?format=txt';
+    var docName = 'Google Docs · ' + shortId;
+    return fetchViaCandidateChain(buildProxyCandidateUrls([docUrl], info.id), docName, onProgress).then(function(r){
+      if(r.ok) r.sourceId = sourceId;
+      return r;
+    });
+  }
+
+  // Standard Google Drive file (.xlsx, .xlsm, .csv, .tsv, .txt)
+  var rawDownload = 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(info.id) + '&export=download&confirm=t';
+  var altDownload = 'https://drive.google.com/uc?export=download&confirm=t&id=' + encodeURIComponent(info.id);
+  var fileFallbackName = 'Google Drive · ' + shortId;
+  var candidates = buildProxyCandidateUrls([rawDownload, altDownload], info.id);
+  return fetchViaCandidateChain(candidates, fileFallbackName, onProgress).then(function(r){
+    if(r.ok) r.sourceId = sourceId;
+    return r;
+  });
+}
+
+function importFromGoogleDriveText(rawText){
+  var text = String(rawText || '').trim();
+  if(!text){
+    setGdriveStatus('Hãy dán đường link Google Drive hoặc Google Sheets vào ô trên.', 'err');
+    return;
+  }
+  if(gdriveBusy){
+    toast('Đang tải tệp từ Google Drive, vui lòng đợi giây lát...');
+    return;
+  }
+
+  var links = VocabCore.extractGoogleDriveLinks(text);
+  var directUrlMode = false;
+  if(!links.length){
+    if(/^https?:\/\/\S+/i.test(text)){
+      directUrlMode = true;
+    } else {
+      setGdriveStatus('Link chưa hợp lệ. Hãy dán link từ Google Drive (drive.google.com) hoặc Google Sheets (docs.google.com).', 'err');
+      return;
+    }
+  }
+
+  gdriveBusy = true;
+  var btn = $('gdrive-load-btn');
+  var inp = $('gdrive-url-input');
+  if(btn){ btn.disabled = true; btn.textContent = 'Đang tải...'; }
+
+  var tasks = directUrlMode
+    ? [function(){
+        var urlName = text.split('/').pop().split('?')[0] || 'Tệp từ URL';
+        try{ urlName = decodeURIComponent(urlName); }catch(e){}
+        return fetchViaCandidateChain(buildProxyCandidateUrls([text], null), urlName, function(st){ setGdriveStatus(st, 'loading'); });
+      }]
+    : links.map(function(info, i){
+        return function(){
+          var prefix = links.length > 1 ? ('[' + (i + 1) + '/' + links.length + '] ') : '';
+          return fetchSingleGoogleDriveItem(info, function(st){ setGdriveStatus(prefix + st, 'loading'); });
+        };
+      });
+
+  var okCount = 0, totalWordsAdded = 0, lastFail = null, multiCount = 0;
+
+  // Run sequentially to keep status clear and respect proxy rate limits
+  var chain = Promise.resolve();
+  tasks.forEach(function(runTask){
+    chain = chain.then(function(){
+      return runTask().then(function(res){
+        if(res && res.ok){
+          if(res.multiSheet){
+            multiCount++;
+            enqueueSheetPicker({ fileName: res.name, sheets: res.sheets });
+          } else {
+            okCount++;
+            totalWordsAdded += res.words.length;
+            upsertFileToLibrary(res.name, res.words, res.encLabel || 'Google Drive', {
+              sourceId: res.sourceId || '',
+              keepExistingName: true
+            });
+          }
+        } else {
+          lastFail = res;
+        }
+      });
+    });
+  });
+
+  chain.then(function(){
+    gdriveBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = 'Tải'; }
+    renderFileManager();
+
+    if(okCount > 0 || multiCount > 0){
+      if(inp) inp.value = '';
+      var msg = '';
+      if(okCount > 0 && multiCount > 0){
+        msg = '✓ Đã nạp ' + okCount + ' tệp (' + totalWordsAdded + ' từ) và mở chọn Sheet cho ' + multiCount + ' tệp Excel!';
+      } else if(multiCount > 0){
+        msg = '✓ Đã tải file Excel nhiều Sheet từ Google Drive — hãy chọn Sheet cần nạp!';
+      } else {
+        msg = '✓ Đã tự động tải ' + okCount + ' tệp (' + totalWordsAdded + ' từ) vào Kho tệp!';
+      }
+      setGdriveStatus(msg, 'ok');
+      toast(msg);
+    } else if(lastFail){
+      var reason = lastFail.reason || 'Không thể tải tệp từ Google Drive.';
+      var dlHint = '';
+      if(links[0] && links[0].type === 'file'){
+        var openDl = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(links[0].id);
+        dlHint = ' · <a href="' + openDl + '" target="_blank" rel="noopener">Mở tải thủ công</a>';
+      }
+      setGdriveStatus('✕ ' + esc(reason) + dlHint, 'err', true);
+      toast('Không tải được từ Google Drive.');
+    }
+  });
+}
+
 /* ---------- JSON Backup & Restore ---------- */
 var pendingRestoreData = null;
 
@@ -3546,9 +4095,10 @@ function getEffectiveSaveState(){
   Object.keys(completedKeys).forEach(function(k){ if(completedKeys[k]) compCopy[k] = true; });
   if(locked && qCopy.length > 0){
     var done = qCopy.shift();
-    if(done && settings.repeatWrong && done.wrong && done.retries < 2){
-      done.retries++; done.wrong = false; done.qType = null; done.subMode = null;
-      var pos = Math.min(qCopy.length, 10 + Math.floor(Math.random()*11));
+    if(done && settings.repeatWrong && done.wrong){
+      done.retries = (done.retries || 0) + 1;
+      done.wrong = false; done.qType = null; done.subMode = null;
+      var pos = Math.min(qCopy.length, 10 + Math.floor(Math.random() * 11));
       qCopy.splice(pos, 0, done);
     } else if(done){
       compCopy[done.key] = true;
@@ -4189,15 +4739,19 @@ function submitTypingAnswer(){
     inp.className = 'type-input input-correct';
     $('diff-box').style.display = 'none';
     var firstTry = !current.wrong;
-    var willRepeat = settings.repeatWrong && current.wrong && current.retries < 2;
+    var willRepeat = settings.repeatWrong && current.wrong;
     if(firstTry){
       if(!current.retries){ score++; firstTryKeys[current.key] = true; }
       streak++; if(streak > bestStreak) bestStreak = streak;
       completedKeys[current.key] = true;
-      $('feedback').textContent = 'Chính xác! Bạn gõ chuẩn rồi!';
+      $('feedback').textContent = current.retries
+        ? 'Chính xác! Bạn đã chinh phục được từ hay sai này!'
+        : 'Chính xác! Bạn gõ chuẩn rồi!';
     } else {
       if(!willRepeat) completedKeys[current.key] = true;
-      $('feedback').textContent = 'Đúng rồi! (đã sai trước đó)';
+      $('feedback').textContent = willRepeat
+        ? 'Đúng rồi! Từ này sẽ xuất hiện lại sau 10–20 câu để kiểm tra lại.'
+        : 'Đúng rồi! (đã sai trước đó)';
     }
     $('feedback').style.color = 'var(--good)';
     $('reveal-chip').className = 'chip';
@@ -4211,13 +4765,15 @@ function submitTypingAnswer(){
     wrongClicks++; streak = 0;
     current.wrong = true;
     inp.className = 'type-input input-wrong';
-    if(!settings.repeatWrong || current.retries >= 2) completedKeys[current.key] = true;
+    if(!settings.repeatWrong) completedKeys[current.key] = true;
 
     // Show Character Diff!
     $('diff-chars').innerHTML = renderCharDiffHtml(evalRes.diff);
     $('diff-box').style.display = 'block';
 
-    $('feedback').textContent = 'Chưa đúng! Xem đối chiếu từng ký tự phía trên.';
+    $('feedback').textContent = settings.repeatWrong
+      ? 'Chưa đúng! Từ này sẽ xuất hiện lại sau 10–20 câu đến khi bạn gõ đúng.'
+      : 'Chưa đúng! Xem đối chiếu từng ký tự phía trên.';
     $('feedback').style.color = 'var(--bad)';
     $('reveal-chip').className = 'chip bad';
     $('reveal-chip').textContent = 'Từ đúng là';
@@ -4245,15 +4801,19 @@ function chooseOption(i, btn){
     correctClicks++;
     btn.classList.add('opt-correct');
     var firstTry = !current.wrong;
-    var willRepeat = settings.repeatWrong && current.wrong && current.retries < 2;
+    var willRepeat = settings.repeatWrong && current.wrong;
     if(firstTry){
       if(!current.retries){ score++; firstTryKeys[current.key] = true; }
       streak++; if(streak > bestStreak) bestStreak = streak;
       completedKeys[current.key] = true;
-      $('feedback').textContent = 'Chính xác! Tuyệt vời!';
+      $('feedback').textContent = current.retries
+        ? 'Chính xác! Bạn đã nhớ vững từ này rồi!'
+        : 'Chính xác! Tuyệt vời!';
     } else {
       if(!willRepeat) completedKeys[current.key] = true;
-      $('feedback').textContent = 'Đúng rồi! (đã chọn sai trước đó)';
+      $('feedback').textContent = willRepeat
+        ? 'Đúng rồi! Từ này sẽ xuất hiện lại sau 10–20 câu đến khi chọn đúng ngay.'
+        : 'Đúng rồi! (đã chọn sai trước đó)';
     }
     $('feedback').style.color = 'var(--good)';
     if(effectiveDir() === 'vi2en' || settings.audioOnly){
@@ -4278,7 +4838,9 @@ function chooseOption(i, btn){
     btn.disabled = true;
     var mark = btn.querySelector('.opt-mark');
     if(mark) mark.innerHTML = '✕';
-    $('feedback').textContent = 'Chưa đúng — hãy chọn lại. Từ này sẽ được ôn lại.';
+    $('feedback').textContent = settings.repeatWrong
+      ? 'Chưa đúng — hãy chọn lại. Từ này sẽ lặp lại sau 10–20 câu đến khi bạn chọn đúng ngay!'
+      : 'Chưa đúng — hãy chọn lại.';
     $('feedback').style.color = 'var(--bad)';
     $('score-text').textContent = 'Đúng: ' + score;
     finalizeWordStats(card, false);
@@ -4298,9 +4860,10 @@ function nextQuestion(){
   $('next-count').textContent = '';
   $('manual-next-btn').style.display = 'none';
   var done = queue.shift();
-  if(done && settings.repeatWrong && done.wrong && done.retries < 2){
-    done.retries++; done.wrong = false; done.qType = null; done.subMode = null; done.typoUsed = false;
-    var pos = Math.min(queue.length, 8 + Math.floor(Math.random()*9));
+  if(done && settings.repeatWrong && done.wrong){
+    done.retries = (done.retries || 0) + 1;
+    done.wrong = false; done.qType = null; done.subMode = null; done.typoUsed = false;
+    var pos = Math.min(queue.length, 10 + Math.floor(Math.random() * 11));
     queue.splice(pos, 0, done);
   } else if(done){
     completedKeys[done.key] = true;
@@ -4531,6 +5094,7 @@ function applyAllSettingsUI(){
   $('set-typo-tolerance').classList.toggle('on', !!settings.typoTolerance);
   $('set-smart-match').classList.toggle('on', !!settings.smartMatch);
   $('set-tts-lang').value = settings.ttsLang || 'auto';
+  if($('set-gdrive-proxy')) $('set-gdrive-proxy').value = settings.gdriveProxyUrl || '';
 
   document.querySelectorAll('#set-autonext-group .seg-btn').forEach(function(b){
     b.classList.toggle('active', Number(b.getAttribute('data-ms')) === settings.autoNextMs);
@@ -4584,6 +5148,52 @@ document.querySelectorAll('#set-tts-rate-group .seg-btn').forEach(function(btn){
 });
 document.querySelectorAll('#set-daily-goal-group .seg-btn').forEach(function(btn){
   btn.onclick = function(){ settings.dailyGoal = Number(btn.getAttribute('data-goal')); applyAllSettingsUI(); playToggleSound(true); };
+});
+if($('set-gdrive-proxy')){
+  $('set-gdrive-proxy').addEventListener('change', function(e){
+    settings.gdriveProxyUrl = (e.target.value || '').trim();
+    saveSettings();
+    toast(settings.gdriveProxyUrl ? 'Đã lưu URL Apps Script Proxy riêng.' : 'Đã chuyển về chế độ tải tự động mặc định.');
+  });
+}
+
+// Google Drive Auto-Import events (auto-load immediately on paste!)
+var gdriveInput = $('gdrive-url-input');
+var gdriveBtn = $('gdrive-load-btn');
+if(gdriveBtn){
+  gdriveBtn.onclick = function(){ importFromGoogleDriveText(gdriveInput ? gdriveInput.value : ''); };
+}
+if(gdriveInput){
+  gdriveInput.addEventListener('paste', function(e){
+    var clip = (e.clipboardData || window.clipboardData);
+    var pastedText = clip ? clip.getData('text') : '';
+    setTimeout(function(){
+      var val = (gdriveInput.value || pastedText || '').trim();
+      if(val && (VocabCore.extractGoogleDriveLinks(val).length > 0 || /^https?:\/\/\S+/i.test(val))){
+        importFromGoogleDriveText(val);
+      }
+    }, 40);
+  });
+  gdriveInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      importFromGoogleDriveText(gdriveInput.value);
+    }
+  });
+}
+// Also support pasting a Google Drive link anywhere while viewing Kho tệp
+document.addEventListener('paste', function(e){
+  if(state !== 'setup' || setupSubPage !== 'files') return;
+  if(document.querySelector('.modal-backdrop.open')) return;
+  var activeTag = document.activeElement && document.activeElement.tagName;
+  if(activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+  var clip = (e.clipboardData || window.clipboardData);
+  var pastedText = clip ? clip.getData('text') : '';
+  if(pastedText && VocabCore.extractGoogleDriveLinks(pastedText).length > 0){
+    e.preventDefault();
+    if(gdriveInput) gdriveInput.value = pastedText.trim();
+    importFromGoogleDriveText(pastedText);
+  }
 });
 
 // SRS Due Study Button

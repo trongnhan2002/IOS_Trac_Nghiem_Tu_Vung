@@ -1,5 +1,5 @@
 /* Service Worker — Trắc Nghiệm Từ Vựng (Offline-ready + Auto-update) */
-const CACHE_NAME = 'vocab-quiz-pwa-v3';
+const CACHE_NAME = 'vocab-quiz-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
